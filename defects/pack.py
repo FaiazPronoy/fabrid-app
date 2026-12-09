@@ -4,8 +4,9 @@ import shutil
 import sys
 from pathlib import Path
 
-from defects import examples, imageio, verify
+from defects import examples, imageio, settings, verify
 from defects.checkpoint import class_names
+from defects.models import weights_path
 from defects.registry import find
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,9 +23,9 @@ def entry(found: dict) -> dict:
     }
 
 
-def build(source: Path, key: str, root: Path = ROOT) -> Path:
+def build(source: Path, key: str, root: Path = ROOT, folder: Path | None = None) -> Path:
     spec = find(key)
-    weights = root / spec.weights
+    weights = weights_path(spec, root, folder)
     sys.path.insert(0, str(Path(source).resolve()))
     from fabrid_inference import FabriDDetector
 
@@ -56,8 +57,10 @@ def main() -> int:
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--key", default="fabrid_hybrid")
     parser.add_argument("--root", type=Path, default=ROOT)
+    settings.add_folders(parser)
     args = parser.parse_args()
-    print(f"wrote {build(args.source, args.key, args.root)}", flush=True)
+    folder, _ = settings.folders(args, args.root)
+    print(f"wrote {build(args.source, args.key, args.root, folder)}", flush=True)
     return 0
 
 

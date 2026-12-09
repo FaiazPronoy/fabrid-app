@@ -361,8 +361,12 @@ computer with the app's requirements installed, with `weights/fabrid_hybrid.pth`
 python -m defects.pack --source <folder with fabrid_inference.py, fabrid_model.py and fabrid_preprocessing.py>
 ```
 
-It runs the bundle's `fabrid_inference.py` on CPU on the same example images at the app's
-analysis size and writes `reference/fabrid_hybrid/`. The app is then checked against it like the
+`--weights DIR` reads the weights from another folder, as in the app. It runs the bundle's
+`fabrid_inference.py` on CPU on the same example images at the app's analysis size and writes
+`reference/fabrid_hybrid/`. On Kaggle, put the three bundle files next to `fabrid_hybrid.pth` in
+the weights dataset and run the same command with `--source` and `--weights` set to that folder,
+then download `reference/fabrid_hybrid/detections.json` from the output and commit it with the
+images, which are the same files as in the other packs. The app is then checked against it like the
 other models, which proves it gives the same result as the author's code.
 
 ## Accuracy figures
