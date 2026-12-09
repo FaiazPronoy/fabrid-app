@@ -1,40 +1,46 @@
 {
   "yolov8m_seg_aug": {
+    "label": "Test",
     "metric": "mask AP50",
-    "value": 0.187115,
+    "value": 0.421736,
     "interval": [
-      0.124877,
-      0.279387
+      0.288596,
+      0.534157
     ],
-    "split": "validation images from capture sessions not seen in training (session split)",
+    "split": "493 test images in 63 capture groups not seen in training (FabriD_final group split)",
+    "note": "on 493 test images in 63 capture groups not seen in training, single seed (0); the leakage audit linked 201 of these images to training groups, and without them the figure is 0.345 (95% interval 0.233 to 0.536)",
     "seed": 0,
-    "evaluator": "benchmark evaluator, 95% session bootstrap interval",
-    "source": "fabrid-benchmark/results/evaluation/yolov8m_aug_session_seed0/metrics.json",
-    "field": "mask_ap50.mean",
+    "evaluator": "final_evaluate, scored once, 95% cluster bootstrap over the test groups",
+    "source": "fabrid-benchmark/results/final/evaluation/metrics.json",
+    "field": "arms.yolov8m_aug.mask_ap50.mean",
+    "sensitivity_field": "sensitivity.arms.yolov8m_aug",
     "default_threshold": {
       "value": 0.2,
-      "rule": "mean of the per class f1_threshold values, rounded to the nearest 0.05",
-      "source": "fabrid-benchmark/results/evaluation/yolov8m_aug_session_seed0/per_class.csv",
-      "column": "f1_threshold"
+      "rule": "mean of the per class F1 optimal thresholds on the 474 valid images, rounded to the nearest 0.05",
+      "source": "fabrid-benchmark/results/final/reference/summary.json",
+      "column": "models.yolov8m_seg_aug.threshold.default"
     }
   },
   "fabrimssa_net": {
+    "label": "Test",
     "metric": "mask AP50",
-    "value": 0.181891,
+    "value": 0.336243,
     "interval": [
-      0.126979,
-      0.254275
+      0.23153,
+      0.432813
     ],
-    "split": "validation images from capture sessions not seen in training (session split)",
+    "split": "493 test images in 63 capture groups not seen in training (FabriD_final group split)",
+    "note": "on 493 test images in 63 capture groups not seen in training, single seed (0); the leakage audit linked 201 of these images to training groups, and without them the figure is 0.284 (95% interval 0.184 to 0.453)",
     "seed": 0,
-    "evaluator": "benchmark evaluator, 95% session bootstrap interval",
-    "source": "fabrid-benchmark/results/evaluation/hybrid_anchors_mssa_aux_session_seed0/metrics.json",
-    "field": "mask_ap50.mean",
+    "evaluator": "final_evaluate, scored once, 95% cluster bootstrap over the test groups",
+    "source": "fabrid-benchmark/results/final/evaluation/metrics.json",
+    "field": "arms.fabrimssa_net.mask_ap50.mean",
+    "sensitivity_field": "sensitivity.arms.fabrimssa_net",
     "default_threshold": {
-      "value": 0.65,
-      "rule": "mean of the per class f1_threshold values, rounded to the nearest 0.05",
-      "source": "fabrid-benchmark/results/evaluation/hybrid_anchors_mssa_aux_session_seed0/per_class.csv",
-      "column": "f1_threshold"
+      "value": 0.8,
+      "rule": "mean of the per class F1 optimal thresholds on the 474 valid images, rounded to the nearest 0.05",
+      "source": "fabrid-benchmark/results/final/reference/summary.json",
+      "column": "models.fabrimssa_net.threshold.default"
     }
   },
   "fabrid_hybrid": {
@@ -53,6 +59,7 @@
       "rule": "confidence_threshold_default of the model bundle",
       "source": "hybrid_model/deployment_config.json",
       "column": "confidence_threshold_default"
-    }
+    },
+    "comparable": false
   }
 }

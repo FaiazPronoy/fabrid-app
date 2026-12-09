@@ -1,3 +1,4 @@
+import base64
 import socket
 import sys
 import tempfile
@@ -8,6 +9,7 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image
 
+from defects import camera
 from defects.labels import CLASSES
 from defects.prediction import Instance, ModelInput, crop
 
@@ -95,6 +97,14 @@ def plan(state: dict) -> list[tuple[str, callable]]:
         ),
         ("analyse_unlock", lambda: ()),
         ("analyse_history", lambda: (state["session"],)),
+        ("shot", lambda: (state["shot"],)),
+        ("shot_lock", lambda: ()),
+        (
+            "shot_analyse",
+            lambda: (str(state["good"]), first, 0.25, every, "mask", False, state["session"], ""),
+        ),
+        ("shot_unlock", lambda: ()),
+        ("shot_history", lambda: (state["session"],)),
         ("filter_threshold", lambda: (0.5, every, "mask", first, state["session"], state["entry"])),
         (
             "filter_classes",
@@ -187,7 +197,15 @@ def run(launch: bool = True) -> list[str]:
         good, bad = photos(root)
         space = workspace(root)
         demo = build(space, [good])
-        state = {"keys": list(space.slots), "good": good, "bad": bad, "session": "", "entry": ""}
+        shot = camera.PREFIX + base64.b64encode(good.read_bytes()).decode()
+        state = {
+            "keys": list(space.slots),
+            "good": good,
+            "bad": bad,
+            "shot": shot,
+            "session": "",
+            "entry": "",
+        }
         failures = check_handlers(demo, state)
         if launch and not failures:
             failures += check_launch(demo)

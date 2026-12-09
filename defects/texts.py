@@ -6,8 +6,9 @@ INTRO = (
 )
 
 LIMITS = (
-    "The models were trained on one dataset of 2407 fabric photos, so accuracy drops on fabric, "
-    "lighting or cameras that differ from it. Defects can be missed and marks can be wrong. "
+    "YOLOv8m-seg and FabriMSSA-Net were trained on FabriD_final (2114 training photos) and "
+    "FabriD Hybrid on an older export, so accuracy drops on fabric, lighting or cameras that "
+    "differ from them. Defects can be missed and marks can be wrong. "
     "Treat the results as an aid for a human inspector, not as a final inspection."
 )
 

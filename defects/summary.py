@@ -1,5 +1,6 @@
 from html import escape
 
+from defects import icons
 from defects.labels import CLASSES, COLORS
 from defects.palette import VERDICTS, hexcode, text_on
 from defects.table import counts
@@ -8,7 +9,7 @@ COMPARE_NOTE = (
     "This compares the outputs of the models on one photo. It is not an accuracy measurement."
 )
 EMPTY_TITLE = "No result yet"
-EMPTY_TEXT = "Choose a photo or an example on the left, pick a model and press Analyse."
+EMPTY_TEXT = "Take a photo or choose one on the left, pick a model and press Analyse."
 
 
 def noun(count: int) -> str:
@@ -34,7 +35,9 @@ def verdict(analysis) -> dict:
     if analysis.classes and len(analysis.classes) < len(CLASSES):
         notes.append(f"Showing only: {', '.join(analysis.classes)}.")
     if analysis.reopened:
-        notes.append(f"Reopened from history, analysed at {analysis.created.replace('T', ' ')}.")
+        notes.append(
+            f"Reopened from history, analysed at {analysis.created.replace('T', ' ')[:16]}."
+        )
         notes.append("No new inference was run.")
     if analysis.stretch:
         notes.append("Contrast stretch was on (approximation, not validated).")
@@ -51,6 +54,7 @@ def tiles(found, classes=CLASSES) -> list[dict]:
             "color": hexcode(COLORS[name]),
             "text": hexcode(text_on(COLORS[name])),
             "muted": tally[name] == 0 or name not in chosen,
+            "off": name not in chosen,
         }
         for name in CLASSES
     ]
@@ -127,38 +131,44 @@ def banner_html(result: dict) -> str:
     if result["kind"] not in VERDICTS:
         raise ValueError(f"unknown verdict kind {result['kind']}")
     notes = "".join(f"<div class='fd-note'>{escape(note)}</div>" for note in result["notes"])
+    icon = icons.svg("clear" if result["kind"] == "clear" else "found")
     return (
-        f"<div class='fd-verdict fd-{result['kind']}'>"
+        f"<div class='fd-verdict fd-{result['kind']}' role='status'>{icon}<div>"
         f"<div class='fd-verdict-title'>{escape(result['title'])}</div>"
-        f"<div class='fd-verdict-detail'>{escape(result['detail'])}</div>{notes}</div>"
+        f"<div class='fd-verdict-detail'>{escape(result['detail'])}</div>{notes}</div></div>"
     )
 
 
 def error_html(message: str) -> str:
     return (
-        "<div class='fd-verdict fd-error'>"
+        f"<div class='fd-verdict fd-error' role='alert'>{icons.svg('error')}<div>"
         "<div class='fd-verdict-title'>The analysis could not be completed</div>"
-        f"<div class='fd-verdict-detail'>{escape(message)}</div></div>"
+        f"<div class='fd-verdict-detail'>{escape(message)}</div></div></div>"
     )
 
 
 def empty_html(title: str = EMPTY_TITLE, text: str = EMPTY_TEXT) -> str:
     return (
-        f"<div class='fd-empty'><div class='fd-empty-title'>{escape(title)}</div>"
+        f"<div class='fd-empty'>{icons.viewfinder()}"
+        f"<div class='fd-empty-title'>{escape(title)}</div>"
         f"<div class='fd-empty-text'>{escape(text)}</div></div>"
     )
 
 
-def tiles_html(items: list[dict]) -> str:
+def tiles_html(items: list[dict], hint: bool = True) -> str:
     cells = []
     for item in items:
-        style = "" if item["muted"] else f" style='background:{item['color']};color:{item['text']}'"
         muted = " fd-muted" if item["muted"] else ""
+        muted += " fd-off" if item.get("off") else ""
+        name = escape(item["name"])
         cells.append(
-            f"<div class='fd-tile{muted}'{style}><div class='fd-tile-count'>{item['count']}</div>"
-            f"<div class='fd-tile-name'>{escape(item['name'])}</div></div>"
+            f"<div class='fd-tile{muted}' style='--fd-class:{item['color']}' "
+            f"data-class='{name}'><div class='fd-tile-count' data-count='{item['count']}'>"
+            f"{item['count']}</div><div class='fd-tile-name'><span class='fd-swatch'></span>"
+            f"{name}</div></div>"
         )
-    return f"<div class='fd-tiles'>{''.join(cells)}</div>"
+    help_line = "<div class='fd-help'>Select a class to show or hide its marks.</div>"
+    return f"<div class='fd-tiles'>{''.join(cells)}</div>{help_line if hint else ''}"
 
 
 def table_html(listed: list[list]) -> str:
@@ -191,8 +201,10 @@ def chips_html(items: list[dict]) -> str:
     for item in items:
         cells.append(
             f"<details class='fd-status fd-{item['kind']}' title='{escape(item['reason'])}'>"
-            f"<summary>{escape(item['name'])}: {escape(item['label'])}</summary>"
-            f"<div class='fd-status-reason'>{escape(item['reason'])}</div></details>"
+            f"<summary><span class='fd-dot'></span>{escape(short_name(item['name']))}"
+            f"<span class='fd-status-label'>{escape(item['label'])}</span></summary>"
+            f"<div class='fd-status-reason'><b>{escape(item['name'])}</b>. "
+            f"{escape(item['reason'])}</div></details>"
         )
     return f"<div class='fd-statuses'>{''.join(cells)}</div>"
 
@@ -203,9 +215,10 @@ def header_html(branding, items: list[dict]) -> str:
         f"<div class='fd-subtitle'>{escape(branding.subtitle)}</div>" if branding.subtitle else ""
     )
     return (
-        "<div class='fd-header'><div class='fd-brand'>"
-        f"<div class='fd-title'>{escape(branding.title)}</div>{subtitle}{lines}</div>"
-        f"{chips_html(items)}</div>"
+        "<div class='fd-header'><div class='fd-shell'><span class='fd-shell-name'>"
+        "FabriD <b>Inspect</b></span>"
+        f"{chips_html(items)}</div><div class='fd-brand'>"
+        f"<h1 class='fd-title'>{escape(branding.title)}</h1>{subtitle}{lines}</div></div>"
     )
 
 
@@ -232,5 +245,5 @@ def compare_html(name: str, result, chosen_tiles: list[dict] | None) -> str:
         return f"<div class='fd-compare-head'>{escape(name)}</div>{error_html(message)}"
     return (
         f"<div class='fd-compare-head'>{escape(name)}</div>{banner_html(result.verdict)}"
-        f"{tiles_html(chosen_tiles or [])}"
+        f"{tiles_html(chosen_tiles or [], hint=False)}"
     )

@@ -1,329 +1,506 @@
 {
   "model_key": "fabrimssa_net",
-  "weights_sha256": "6f4a5fb5614c58450397e4f5c712608a204faf57032c5dc8ea3b68a12b418c03",
+  "weights_sha256": "5b79c3091d0d23ce3dff3be8519bc45a619ff131b29717578797a69adca1c982",
   "min_score": 0.05,
   "images": [
     {
-      "file": "IMG_20260506_020622_jpg.rf.2400219cddd369c84c132a330f14536c.jpg",
-      "width": 640,
-      "height": 360,
-      "detections": []
-    },
-    {
-      "file": "IMG_20260714_180255_jpg.rf.b624d10bbbb50e5c1ef9b06e80bb3679.jpg",
+      "file": "IMG_3560-Custom-_JPG.rf.bd333e9bba3f428c5afc06d0ca208734.jpg",
       "width": 640,
       "height": 480,
       "detections": [
         {
+          "label": "needle mark",
+          "score": 0.435924,
+          "box": [
+            216.61,
+            211.36,
+            421.85,
+            251.01
+          ],
+          "mask_area": 2561
+        },
+        {
+          "label": "needle mark",
+          "score": 0.182415,
+          "box": [
+            232.35,
+            218.05,
+            381.58,
+            238.57
+          ],
+          "mask_area": 1779
+        }
+      ]
+    },
+    {
+      "file": "IMG_20260506_014814_jpg.rf.4c032bc73c97d64586795afab6e72956.jpg",
+      "width": 360,
+      "height": 640,
+      "detections": [
+        {
           "label": "hole",
-          "score": 0.97486,
+          "score": 0.835167,
           "box": [
-            336.09,
-            267.85,
-            360.4,
-            292.45
+            160.77,
+            79.23,
+            185.02,
+            107.77
           ],
-          "mask_area": 472
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.782002,
-          "box": [
-            338.95,
-            4.87,
-            540.01,
-            305.81
-          ],
-          "mask_area": 5082
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.641054,
-          "box": [
-            194.54,
-            29.99,
-            536.21,
-            480.0
-          ],
-          "mask_area": 9066
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.527655,
-          "box": [
-            189.71,
-            237.79,
-            416.9,
-            480.0
-          ],
-          "mask_area": 4256
+          "mask_area": 467
         },
         {
           "label": "hole",
-          "score": 0.373294,
+          "score": 0.201619,
           "box": [
-            332.34,
-            260.18,
-            365.8,
-            298.35
+            157.0,
+            74.5,
+            191.51,
+            116.96
           ],
-          "mask_area": 553
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.362412,
-          "box": [
-            229.58,
-            127.85,
-            466.37,
-            443.53
-          ],
-          "mask_area": 5937
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.339449,
-          "box": [
-            216.48,
-            291.81,
-            340.54,
-            466.72
-          ],
-          "mask_area": 2293
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.314294,
-          "box": [
-            383.56,
-            41.43,
-            502.96,
-            213.76
-          ],
-          "mask_area": 2502
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.272245,
-          "box": [
-            419.54,
-            7.86,
-            526.58,
-            166.05
-          ],
-          "mask_area": 1910
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.269503,
-          "box": [
-            330.45,
-            126.36,
-            445.65,
-            309.07
-          ],
-          "mask_area": 2969
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.230085,
-          "box": [
-            202.94,
-            331.46,
-            303.41,
-            480.0
-          ],
-          "mask_area": 1917
+          "mask_area": 656
         },
         {
           "label": "hole",
-          "score": 0.214899,
+          "score": 0.077246,
           "box": [
-            420.66,
-            197.52,
-            441.75,
-            212.52
+            164.14,
+            85.62,
+            185.01,
+            102.03
           ],
-          "mask_area": 254
+          "mask_area": 277
+        }
+      ]
+    },
+    {
+      "file": "missing_yarn-103-_jpg.rf.192610d67ff00bc34efb30b9629093d6.jpg",
+      "width": 640,
+      "height": 480,
+      "detections": [
+        {
+          "label": "missing yarn",
+          "score": 0.852348,
+          "box": [
+            484.36,
+            30.85,
+            527.83,
+            418.31
+          ],
+          "mask_area": 4331
         },
         {
           "label": "missing yarn",
-          "score": 0.162725,
+          "score": 0.809944,
           "box": [
-            69.05,
-            84.41,
-            332.87,
-            285.88
+            59.11,
+            30.85,
+            105.51,
+            367.65
           ],
-          "mask_area": 2831
+          "mask_area": 10706
         },
         {
           "label": "missing yarn",
-          "score": 0.149783,
+          "score": 0.793784,
           "box": [
-            356.28,
-            63.48,
-            476.39,
-            267.76
+            297.73,
+            152.12,
+            317.78,
+            361.87
           ],
-          "mask_area": 3013
+          "mask_area": 2136
         },
         {
           "label": "missing yarn",
-          "score": 0.121548,
+          "score": 0.492195,
           "box": [
-            82.74,
-            150.88,
-            527.9,
-            280.86
+            293.12,
+            90.13,
+            319.43,
+            413.81
           ],
-          "mask_area": 2011
-        },
-        {
-          "label": "stain",
-          "score": 0.112269,
-          "box": [
-            420.96,
-            197.62,
-            441.67,
-            213.54
-          ],
-          "mask_area": 236
+          "mask_area": 2977
         },
         {
           "label": "missing yarn",
-          "score": 0.097227,
+          "score": 0.464805,
           "box": [
-            458.6,
+            474.01,
+            32.42,
+            584.29,
+            436.16
+          ],
+          "mask_area": 8507
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.394502,
+          "box": [
+            492.82,
+            114.34,
+            515.7,
+            303.81
+          ],
+          "mask_area": 2203
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.297022,
+          "box": [
+            238.1,
+            194.45,
+            426.96,
+            403.01
+          ],
+          "mask_area": 2848
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.293001,
+          "box": [
+            47.96,
+            16.88,
+            173.18,
+            421.13
+          ],
+          "mask_area": 13665
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.287947,
+          "box": [
+            546.55,
+            92.69,
+            583.35,
+            480.0
+          ],
+          "mask_area": 4329
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.253366,
+          "box": [
+            238.35,
+            24.08,
+            271.11,
+            461.08
+          ],
+          "mask_area": 4807
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.246924,
+          "box": [
+            146.45,
+            111.14,
+            166.2,
+            322.11
+          ],
+          "mask_area": 2202
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.234984,
+          "box": [
+            524.62,
+            25.26,
+            597.33,
+            480.0
+          ],
+          "mask_area": 5448
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.228247,
+          "box": [
+            56.95,
             0.0,
-            535.74,
-            101.01
+            104.18,
+            104.1
           ],
-          "mask_area": 1138
+          "mask_area": 3621
         },
         {
           "label": "missing yarn",
-          "score": 0.070773,
+          "score": 0.180392,
           "box": [
-            250.75,
-            238.25,
-            383.52,
-            414.46
+            24.7,
+            30.03,
+            338.77,
+            358.22
           ],
-          "mask_area": 2798
+          "mask_area": 10809
         },
         {
           "label": "missing yarn",
-          "score": 0.067175,
+          "score": 0.1669,
           "box": [
-            303.94,
-            160.98,
-            423.1,
-            339.48
+            227.09,
+            194.32,
+            341.9,
+            369.78
           ],
-          "mask_area": 3118
+          "mask_area": 3798
         },
         {
-          "label": "hole",
-          "score": 0.065922,
+          "label": "missing yarn",
+          "score": 0.157271,
           "box": [
-            327.45,
-            237.7,
-            379.67,
-            302.17
+            55.98,
+            194.93,
+            99.59,
+            354.97
           ],
-          "mask_area": 835
+          "mask_area": 5235
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.153165,
+          "box": [
+            473.45,
+            114.51,
+            579.51,
+            283.53
+          ],
+          "mask_area": 4428
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.152255,
+          "box": [
+            249.67,
+            198.69,
+            267.42,
+            360.55
+          ],
+          "mask_area": 1573
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.130786,
+          "box": [
+            543.56,
+            117.95,
+            564.04,
+            266.64
+          ],
+          "mask_area": 1635
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.117505,
+          "box": [
+            552.26,
+            215.89,
+            575.73,
+            355.78
+          ],
+          "mask_area": 1636
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.115298,
+          "box": [
+            236.5,
+            31.5,
+            333.33,
+            424.83
+          ],
+          "mask_area": 6125
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.114304,
+          "box": [
+            283.87,
+            273.65,
+            417.41,
+            410.79
+          ],
+          "mask_area": 2804
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.111343,
+          "box": [
+            465.14,
+            28.08,
+            512.25,
+            396.59
+          ],
+          "mask_area": 3194
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.103954,
+          "box": [
+            510.52,
+            32.33,
+            565.34,
+            400.36
+          ],
+          "mask_area": 4339
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.098689,
+          "box": [
+            535.1,
+            67.79,
+            575.95,
+            374.43
+          ],
+          "mask_area": 3414
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.09608,
+          "box": [
+            497.32,
+            169.33,
+            519.67,
+            323.64
+          ],
+          "mask_area": 1953
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.089073,
+          "box": [
+            140.66,
+            58.44,
+            169.42,
+            364.9
+          ],
+          "mask_area": 2770
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.084185,
+          "box": [
+            487.26,
+            88.72,
+            511.77,
+            258.47
+          ],
+          "mask_area": 2048
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.07758,
+          "box": [
+            541.2,
+            124.87,
+            559.33,
+            208.21
+          ],
+          "mask_area": 933
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.073009,
+          "box": [
+            146.96,
+            215.33,
+            170.86,
+            327.83
+          ],
+          "mask_area": 1337
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.063404,
+          "box": [
+            176.83,
+            331.74,
+            586.77,
+            377.12
+          ],
+          "mask_area": 3408
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.062457,
+          "box": [
+            476.67,
+            0.14,
+            516.12,
+            302.14
+          ],
+          "mask_area": 3630
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.058106,
+          "box": [
+            64.32,
+            120.58,
+            97.56,
+            199.5
+          ],
+          "mask_area": 1824
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.058046,
+          "box": [
+            55.67,
+            137.09,
+            129.79,
+            376.54
+          ],
+          "mask_area": 8039
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.05275,
+          "box": [
+            486.83,
+            169.49,
+            582.59,
+            379.41
+          ],
+          "mask_area": 5203
+        },
+        {
+          "label": "missing yarn",
+          "score": 0.05051,
+          "box": [
+            380.5,
+            60.86,
+            599.06,
+            410.34
+          ],
+          "mask_area": 7443
         }
       ]
     },
     {
-      "file": "IMG_20260506_014600_jpg.rf.00d1522bb21e3399152df82a28a95be5.jpg",
+      "file": "IMG_20260714_180607_jpg.rf.8a45aba0f67ac90dc1546d7078669181.jpg",
       "width": 640,
-      "height": 360,
-      "detections": [
-        {
-          "label": "missing yarn",
-          "score": 0.629305,
-          "box": [
-            377.99,
-            11.99,
-            408.7,
-            360.0
-          ],
-          "mask_area": 3165
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.238449,
-          "box": [
-            383.76,
-            64.03,
-            397.07,
-            283.82
-          ],
-          "mask_area": 1498
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.216394,
-          "box": [
-            387.98,
-            82.82,
-            403.89,
-            360.0
-          ],
-          "mask_area": 1936
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.124495,
-          "box": [
-            350.65,
-            9.37,
-            414.77,
-            360.0
-          ],
-          "mask_area": 6962
-        },
-        {
-          "label": "missing yarn",
-          "score": 0.084288,
-          "box": [
-            392.38,
-            282.29,
-            406.01,
-            360.0
-          ],
-          "mask_area": 661
-        }
-      ]
-    },
-    {
-      "file": "IMG_20260505_224541_jpg.rf.96178a27d057f86e024ffc194c5b3309.jpg",
-      "width": 640,
-      "height": 360,
+      "height": 480,
       "detections": [
         {
           "label": "stain",
-          "score": 0.091932,
+          "score": 0.081187,
           "box": [
-            72.8,
-            215.62,
-            104.99,
-            247.08
+            126.64,
+            116.63,
+            354.51,
+            213.45
           ],
-          "mask_area": 603
+          "mask_area": 11842
         }
       ]
     },
     {
-      "file": "IMG_20260505_224419_jpg.rf.1a74db90e6a40168c6cfdec5d07099a8.jpg",
-      "width": 640,
-      "height": 360,
+      "file": "Copy-of-IMG_3454-Custom-_JPG.rf.6534ca6a1d75a30753e71171f76a9f09.jpg",
+      "width": 480,
+      "height": 640,
       "detections": []
     },
     {
-      "file": "IMG_20260505_224425_jpg.rf.b83d431e435aa22bc986cee48fb7f0cb.jpg",
+      "file": "IMG_20260505_223824_jpg.rf.ccd64315735d4eddbf0f2c44a2bed2b9.jpg",
       "width": 640,
       "height": 360,
       "detections": []

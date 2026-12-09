@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from defects import settings
 from defects.labels import CLASSES
 from defects.prediction import Instance, ModelInput, select
 from defects.table import counts
@@ -121,7 +122,7 @@ class History:
         if not analysis.entry:
             analysis.entry = new_entry()
         if not analysis.created:
-            analysis.created = datetime.now().isoformat(timespec="seconds")
+            analysis.created = settings.now()
         folder = self.folder(session, analysis.entry)
         partial = folder.with_name(folder.name + ".partial")
         shutil.rmtree(partial, ignore_errors=True)

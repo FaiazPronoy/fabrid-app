@@ -35,6 +35,14 @@ MODE_JS = """
 """
 TOGGLE_JS = "() => { if (window.fdToggleMode) { window.fdToggleMode(); } }"
 
+
+def page_script(*parts: str) -> str:
+    body = MODE_JS.strip()
+    if not body.endswith("}"):
+        raise ValueError("the mode script must end with its closing brace")
+    return body[:-1] + "".join(parts) + "}"
+
+
 THEME_TOKENS = {
     "body_background_fill": "bg",
     "body_text_color": "text",

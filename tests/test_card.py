@@ -29,10 +29,11 @@ def test_card_has_entry_per_model_with_source():
 def test_headline_wording():
     entry = card.read(ROOT / "model_card.json")["fabrimssa_net"]
     text = card.headline(entry)
-    assert "0.182" in text
-    assert "0.127 to 0.254" in text
+    assert text.startswith("Test mask AP50: 0.336 (95% interval 0.232 to 0.433)")
     assert "not seen in training" in text
     assert "single seed" in text
+    assert "without them the figure is 0.284 (95% interval 0.184 to 0.453)" in text
+    assert card.short(entry) == "test mask AP50 0.336"
 
 
 def test_unevaluated_model_card_says_not_comparable():
@@ -75,6 +76,10 @@ def test_card_values_match_benchmark_files():
             assert [found["low"], found["high"]] == entry["interval"]
         else:
             assert found == entry["value"]
+        if entry.get("sensitivity_field"):
+            removed = field(data, entry["sensitivity_field"])
+            assert f"without them the figure is {removed['value']:.3f}" in entry["note"]
+            assert f"{removed['low']:.3f} to {removed['high']:.3f}" in entry["note"]
 
 
 @pytest.mark.skipif(not BUNDLE.is_dir(), reason="hybrid model bundle not next to the app")

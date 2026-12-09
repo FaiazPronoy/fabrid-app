@@ -1,8 +1,13 @@
+import base64
+from pathlib import Path
+
 from defects import card, summary
 from defects.labels import CLASSES, COLORS
 from defects.palette import hexcode, text_on
 from defects.service import STRETCH_NOTE, Result
 from defects.texts import HISTORY_NOTE, LIMITS
+
+CLASS_IMAGES = Path(__file__).with_name("classes")
 
 INSPECT = (
     "session",
@@ -142,16 +147,32 @@ def entry_at(cards: list[dict], index) -> str | None:
     return shown[index]["entry"]
 
 
+def class_image(name: str) -> str:
+    path = CLASS_IMAGES / f"{name.replace(' ', '_')}.jpg"
+    if not path.is_file():
+        return ""
+    data = base64.b64encode(path.read_bytes()).decode()
+    return (
+        f"<img class='fd-defect-image' src='data:image/jpeg;base64,{data}' "
+        f"alt='Labelled example of {summary.escape(name)}' loading='lazy'>"
+    )
+
+
 def defect_lines() -> str:
     rows = []
     for name in CLASSES:
         color = COLORS[name]
         rows.append(
-            f"<div class='fd-defect'><span class='fd-chip' style='background:{hexcode(color)};"
+            f"<div class='fd-defect'>{class_image(name)}<div class='fd-defect-text'>"
+            f"<span class='fd-chip' style='background:{hexcode(color)};"
             f"color:{hexcode(text_on(color))}'>{summary.escape(name)}</span>"
-            f"<span>{summary.escape(DEFECTS[name])}</span></div>"
+            f"<span>{summary.escape(DEFECTS[name])}</span></div></div>"
         )
-    return f"<div class='fd-defects'>{''.join(rows)}</div>"
+    note = (
+        "<div class='fd-help'>Examples from the valid part of FabriD_final. The coloured outline "
+        "is the human annotation, not a model output.</div>"
+    )
+    return f"<div class='fd-defects'>{''.join(rows)}</div>{note}"
 
 
 def about_sections(workspace, branding) -> list[tuple[str, str, bool]]:
@@ -166,14 +187,14 @@ def about_sections(workspace, branding) -> list[tuple[str, str, bool]]:
             True,
         ),
         ("The four defect types", defect_lines(), True),
-        ("The models and their validation figures", models, False),
+        ("The models and their figures", models, False),
         (
             "How verification works",
-            "At start, each model is run on a small reference pack of validation images made by "
-            "the benchmark's own code. The weights file must match by sha256, and every detection "
-            "with confidence 0.30 or more must be reproduced with the same class, a box overlap "
-            "of at least 0.90, a confidence within 0.02 and a mask area within 10 percent. A model "
-            "that fails is switched off.",
+            "At start, each model is run on a small reference pack of valid part images made "
+            "by the benchmark's own code (for FabriD Hybrid, by its author's code). The weights "
+            "file must match by sha256, and every detection with confidence 0.30 or more must be "
+            "reproduced with the same class, a box overlap of at least 0.90, a confidence within "
+            "0.02 and a mask area within 10 percent. A model that fails is switched off.",
             False,
         ),
         ("Limits", f"{LIMITS}\n\n{STRETCH_NOTE}\n\n{HISTORY_NOTE}", False),

@@ -11,7 +11,7 @@ from defects.branding import Branding
 from defects.draw import annotate
 from defects.history import Analysis, History, session_id
 from defects.labels import CLASSES
-from defects.prediction import ModelInput
+from defects.prediction import ModelInput, select
 from defects.table import counts, rows, write_csv
 
 KEPT_SESSIONS = 32
@@ -279,7 +279,9 @@ class Workspace:
             model_key=analysis.model_key,
             light=light,
             verdict=summary.verdict(analysis),
-            tiles=summary.tiles(shown, analysis.classes),
+            tiles=summary.tiles(
+                select(analysis.found, analysis.threshold, CLASSES), analysis.classes
+            ),
             closeups=[]
             if style is None
             else closeups.crops(analysis.display, shown, analysis.size, style),

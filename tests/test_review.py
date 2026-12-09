@@ -1,4 +1,5 @@
 import csv
+import json
 import os
 import time
 from pathlib import Path
@@ -120,23 +121,23 @@ def test_threshold_comes_from_model_card(tmp_path):
 
     slots = {spec.key: Slot(spec, reason="x") for spec in MODELS}
     space = Workspace(slots, History(tmp_path), cards)
-    assert space.threshold_for(HYBRID) == 0.65
+    assert space.threshold_for(HYBRID) == 0.8
     assert space.threshold_for(YOLO) == 0.2
 
 
 def test_threshold_matches_benchmark_file():
-    if not BENCHMARK.is_dir():
-        return
     cards = card.read(ROOT / "model_card.json")
     for entry in cards.values():
         chosen = entry.get("default_threshold")
-        if not chosen:
+        if not chosen or not chosen["source"].startswith("fabrid-benchmark/"):
             continue
         source = BENCHMARK / chosen["source"].removeprefix("fabrid-benchmark/")
-        with source.open(encoding="utf-8") as handle:
-            values = [float(row[chosen["column"]]) for row in csv.DictReader(handle)]
-        assert len(values) == len(CLASSES)
-        assert round(round(np.mean(values) / 0.05) * 0.05, 2) == chosen["value"]
+        if not source.is_file():
+            continue
+        data = json.loads(source.read_text(encoding="utf-8"))
+        for part in chosen["column"].split("."):
+            data = data[part]
+        assert data == chosen["value"]
 
 
 def test_old_sessions_are_pruned(tmp_path):

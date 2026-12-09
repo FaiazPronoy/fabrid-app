@@ -4,21 +4,22 @@ import numpy as np
 
 from defects.labels import COLORS
 
-BACKGROUND = (244, 246, 250)
+BACKGROUND = (244, 244, 244)
 CARD = (255, 255, 255)
-BORDER = (226, 231, 238)
-TEXT = (17, 24, 39)
-MUTED = (75, 85, 99)
-ACCENT = (67, 56, 202)
-ACCENT_HOVER = (55, 48, 163)
-FAINT = (238, 241, 245)
-FAINT_TEXT = (95, 104, 117)
+BORDER = (224, 224, 224)
+TEXT = (22, 22, 22)
+MUTED = (82, 82, 82)
+ACCENT = (15, 98, 254)
+ACCENT_HOVER = (0, 67, 206)
+FAINT = (244, 244, 244)
+FAINT_TEXT = (82, 82, 82)
+HOVER = (232, 232, 232)
 WHITE = (255, 255, 255)
 VERDICTS = {
-    "clear": {"fill": (231, 246, 236), "edge": (46, 125, 79), "text": (20, 83, 45)},
-    "found": {"fill": (255, 244, 224), "edge": (183, 121, 31), "text": (110, 64, 0)},
-    "error": {"fill": (253, 236, 236), "edge": (185, 28, 28), "text": (127, 29, 29)},
-    "idle": {"fill": (238, 241, 245), "edge": (148, 163, 184), "text": (51, 65, 85)},
+    "clear": {"fill": (222, 251, 230), "edge": (36, 161, 72), "text": (4, 67, 23)},
+    "found": {"fill": (252, 244, 214), "edge": (177, 136, 0), "text": (48, 36, 0)},
+    "error": {"fill": (255, 241, 241), "edge": (218, 30, 40), "text": (117, 14, 19)},
+    "idle": {"fill": (244, 244, 244), "edge": (141, 141, 141), "text": (57, 57, 57)},
 }
 SIMULATIONS = {
     "protanopia": (
@@ -49,7 +50,7 @@ MODES = {
         "accent-hover": ACCENT_HOVER,
         "faint": FAINT,
         "faint-text": FAINT_TEXT,
-        "hover": FAINT,
+        "hover": HOVER,
         "clear-fill": VERDICTS["clear"]["fill"],
         "clear-edge": VERDICTS["clear"]["edge"],
         "clear-text": VERDICTS["clear"]["text"],
@@ -61,26 +62,26 @@ MODES = {
         "error-text": VERDICTS["error"]["text"],
     },
     "dark": {
-        "bg": (15, 23, 42),
-        "card": (23, 32, 51),
-        "border": (51, 65, 85),
-        "text": (241, 245, 249),
-        "muted": (176, 186, 200),
-        "accent": (165, 180, 252),
-        "accent-fill": (79, 70, 229),
-        "accent-hover": (67, 56, 202),
-        "faint": (36, 48, 70),
-        "faint-text": (176, 186, 200),
-        "hover": (36, 48, 70),
-        "clear-fill": (17, 51, 35),
-        "clear-edge": (52, 211, 153),
-        "clear-text": (187, 247, 208),
-        "found-fill": (61, 43, 10),
-        "found-edge": (245, 158, 11),
-        "found-text": (253, 230, 138),
-        "error-fill": (64, 20, 20),
-        "error-edge": (248, 113, 113),
-        "error-text": (254, 202, 202),
+        "bg": (22, 22, 22),
+        "card": (38, 38, 38),
+        "border": (57, 57, 57),
+        "text": (244, 244, 244),
+        "muted": (198, 198, 198),
+        "accent": (120, 169, 255),
+        "accent-fill": (15, 98, 254),
+        "accent-hover": (0, 67, 206),
+        "faint": (57, 57, 57),
+        "faint-text": (198, 198, 198),
+        "hover": (51, 51, 51),
+        "clear-fill": (4, 67, 23),
+        "clear-edge": (66, 190, 101),
+        "clear-text": (167, 240, 186),
+        "found-fill": (48, 36, 0),
+        "found-edge": (241, 194, 27),
+        "found-text": (253, 220, 105),
+        "error-fill": (82, 4, 8),
+        "error-edge": (250, 77, 86),
+        "error-text": (255, 215, 217),
     },
 }
 MIN_TEXT_CONTRAST = 4.5

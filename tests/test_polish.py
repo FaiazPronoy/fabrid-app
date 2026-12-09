@@ -83,7 +83,7 @@ def test_scroll_runs_after_analyse_and_compare():
             for keyword in node.keywords:
                 if keyword.arg == "js":
                     targets.append(keyword.value.args[0].value)
-    assert sorted(targets) == ["fd-compare-result", "fd-result"]
+    assert sorted(targets) == ["fd-compare-result", "fd-result", "fd-result"]
     assert 'elem_id="fd-result"' in UI and 'elem_id="fd-compare-result"' in UI
 
 

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 from matplotlib.figure import Figure
 
+from defects import settings
 from defects.labels import CLASSES, COLORS
 from defects.palette import ACCENT, BORDER, MUTED, TEXT
 from defects.prediction import Instance, select
@@ -15,7 +16,7 @@ class Record:
 
     @property
     def label(self) -> str:
-        return self.meta["created"].replace("T", " ")[11:19] or self.meta["entry"]
+        return self.meta["created"].replace("T", " ")[11:16] or self.meta["entry"]
 
 
 def collect(history, session: str) -> list[Record]:
@@ -99,8 +100,10 @@ def image_chart(records: list[Record]) -> Figure:
     positions = np.arange(len(pairs))
     bars = ax.bar(positions, [n for _, n in pairs], color=rgb(ACCENT))
     ax.bar_label(bars, color=rgb(TEXT))
-    ax.set_xticks(positions, [label for label, _ in pairs], rotation=45, ha="right")
-    tidy(ax, "Defects per image (time of analysis)")
+    labels = [f"{number}\n{label}" for number, (label, _) in enumerate(pairs, start=1)]
+    ax.set_xticks(positions, labels, fontsize=8 if len(pairs) > 12 else 9)
+    tidy(ax, "Defects per analysed photo, in order")
+    ax.set_xlabel(f"analysis number and time ({settings.zone_label()})")
     ax.set_ylabel("count")
     ax.yaxis.get_major_locator().set_params(integer=True)
     return figure

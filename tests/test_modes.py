@@ -96,7 +96,7 @@ def test_every_accordion_carries_the_chevron_class():
 def test_chevron_header_rules():
     css = rules()
     header = css[".fd-acc .label-wrap"]
-    assert "cursor: pointer" in header and "min-height: 44px" in header
+    assert "cursor: pointer" in header and "min-height: 48px" in header
     assert "background" in css[".fd-acc .label-wrap:hover"]
     assert "display: none" in css[".fd-acc .label-wrap .icon"]
     assert "rotate(-45deg)" in css[".fd-acc .label-wrap::after"]

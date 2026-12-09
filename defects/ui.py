@@ -4,8 +4,8 @@ from pathlib import Path
 
 import gradio as gr
 
-from defects import examples, marks, screens, summary
-from defects.appearance import MODE_JS, TOGGLE_JS, theme_values
+from defects import camera, examples, marks, motion, screens, summary
+from defects.appearance import TOGGLE_JS, page_script, theme_values
 from defects.branding import Branding
 from defects.labels import CLASSES
 from defects.service import STRETCH_LABEL, STRETCH_NOTE, Result, Workspace
@@ -13,7 +13,8 @@ from defects.texts import LIMITS
 
 CSS_PATH = Path(__file__).with_name("style.css")
 MIN_THRESHOLD = 0.05
-FONTS = ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"]
+FONTS = ["IBM Plex Sans", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"]
+MONO = ["IBM Plex Mono", "Consolas", "Menlo", "monospace"]
 
 
 def show(flag: bool):
@@ -29,7 +30,14 @@ class Wire:
 
 
 def theme():
-    base = gr.themes.Base(primary_hue="indigo", neutral_hue="slate", radius_size="md", font=FONTS)
+    base = gr.themes.Base(
+        primary_hue="blue",
+        neutral_hue="gray",
+        radius_size=gr.themes.sizes.radius_none,
+        spacing_size="md",
+        font=[gr.themes.GoogleFont(FONTS[0]), *FONTS[1:]],
+        font_mono=[gr.themes.GoogleFont(MONO[0]), *MONO[1:]],
+    )
     return base.set(**theme_values())
 
 
@@ -37,7 +45,7 @@ def launch_options() -> dict:
     return {
         "theme": theme(),
         "css": CSS_PATH.read_text(encoding="utf-8"),
-        "js": MODE_JS,
+        "js": page_script(camera.SCRIPT, motion.SCRIPT),
         "footer_links": [],
     }
 
@@ -129,6 +137,12 @@ def build(
             traceback.print_exc()
             return session, None, f"The PDF report could not be created: {error}"
         return session, (str(path) if path else None), message
+
+    def on_shot(data):
+        try:
+            return camera.decode(data)
+        except camera.CaptureError as error:
+            raise gr.Error(str(error)) from error
 
     def on_compare(image, stretch, style, session):
         session = workspace.session(session)
@@ -230,13 +244,23 @@ def build(
             with gr.Tab("Inspect", id="inspect"), gr.Row(equal_height=False):
                 with gr.Column(scale=5, min_width=300, elem_classes=["fd-panel"]):
                     gr.HTML(
-                        summary.step_html(1, "Photo", "Upload, take a photo, or pick an example.")
+                        summary.step_html(
+                            1, "Photo", "Take a photo, upload one, or pick an example below."
+                        )
+                    )
+                    gr.HTML(camera.html())
+                    shot = gr.Textbox(
+                        show_label=False,
+                        container=False,
+                        elem_id="fd-shot",
+                        elem_classes=["fd-hidden"],
                     )
                     photo = gr.Image(
                         type="filepath",
-                        sources=["upload", "webcam"],
+                        sources=["upload", "clipboard"],
                         show_label=False,
                         height=280,
+                        elem_id="fd-photo",
                     )
                     if samples:
                         gr.Examples(
@@ -246,11 +270,7 @@ def build(
                             examples_per_page=12,
                             cache_examples=False,
                         )
-                    gr.HTML(
-                        summary.step_html(
-                            2, "Model", "Each line shows the status and the validation figure."
-                        )
-                    )
+                    gr.HTML(summary.step_html(2, "Model", "Status and test figure of each model."))
                     model = gr.Radio(
                         choices=workspace.picker(),
                         value=default_key,
@@ -259,10 +279,10 @@ def build(
                     )
                     with gr.Accordion("More about this model", open=False, elem_classes=["fd-acc"]):
                         model_info = gr.Markdown(screens.model_text(workspace, default_key))
-                    gr.HTML(
-                        summary.step_html(3, "Analyse", "Runs the chosen model on the photo now.")
+                    gr.HTML(summary.step_html(3, "Analyse", "Runs the chosen model on the photo."))
+                    analyse = gr.Button(
+                        "Analyse", variant="primary", elem_classes=["fd-analyse"], elem_id="fd-go"
                     )
-                    analyse = gr.Button("Analyse", variant="primary", elem_classes=["fd-analyse"])
                     with gr.Accordion(
                         "Display and advanced settings", open=False, elem_classes=["fd-acc"]
                     ):
@@ -273,9 +293,6 @@ def build(
                             value=workspace.threshold_for(default_key),
                             label="Confidence threshold",
                             elem_classes=["fd-threshold"],
-                        )
-                        classes = gr.CheckboxGroup(
-                            choices=list(CLASSES), value=list(CLASSES), label="Classes to show"
                         )
                         style = gr.Radio(
                             choices=[(label, key) for key, label in marks.STYLES.items()],
@@ -290,6 +307,13 @@ def build(
                     status = gr.HTML(summary.empty_html())
                     with gr.Column(visible=False) as result_box:
                         tiles = gr.HTML()
+                        classes = gr.CheckboxGroup(
+                            choices=list(CLASSES),
+                            value=list(CLASSES),
+                            label="Classes to show",
+                            elem_id="fd-classes",
+                            elem_classes=["fd-hidden"],
+                        )
                         comparison = gr.ImageSlider(
                             label="Before and after: drag the handle to compare",
                             type="numpy",
@@ -329,7 +353,7 @@ def build(
                     gr.HTML(summary.step_html(1, "Photo", "One photo for every available model."))
                     compare_photo = gr.Image(
                         type="filepath",
-                        sources=["upload", "webcam"],
+                        sources=["upload", "clipboard"],
                         show_label=False,
                         height=260,
                     )
@@ -345,7 +369,10 @@ def build(
                         summary.step_html(2, "Run", "Each model uses its own default threshold.")
                     )
                     compare_button = gr.Button(
-                        "Run all models", variant="primary", elem_classes=["fd-analyse"]
+                        "Run all models",
+                        variant="primary",
+                        elem_classes=["fd-analyse"],
+                        elem_id="fd-go-compare",
                     )
                     gr.Markdown(summary.COMPARE_NOTE)
                 with gr.Column(
@@ -442,20 +469,29 @@ def build(
 
         wire("load", demo.load, on_load, [session], [session])
         mode_button.click(None, js=TOGGLE_JS)
+        analyse_inputs = [photo, model, threshold, classes, style, stretch, session, entry]
         started = wire(
             "analyse_lock", analyse.click, lock, [], [analyse], queue=False, trigger_mode="once"
         )
         ran = wire(
-            "analyse",
-            started.then,
-            on_analyse,
-            [photo, model, threshold, classes, style, stretch, session, entry],
-            inspect,
-            show_progress="full",
+            "analyse", started.then, on_analyse, analyse_inputs, inspect, show_progress="full"
         )
         done = wire("analyse_unlock", ran.then, unlock_analyse, [], [analyse])
         wire("analyse_history", done.then, on_history, [session], history_outputs)
         done.then(None, js=screens.scroll_js("fd-result", True))
+        taken = wire("shot", shot.change, on_shot, [shot], [photo], trigger_mode="always_last")
+        shot_started = wire("shot_lock", taken.success, lock, [], [analyse])
+        shot_ran = wire(
+            "shot_analyse",
+            shot_started.then,
+            on_analyse,
+            analyse_inputs,
+            inspect,
+            show_progress="full",
+        )
+        shot_done = wire("shot_unlock", shot_ran.then, unlock_analyse, [], [analyse])
+        wire("shot_history", shot_done.then, on_history, [session], history_outputs)
+        shot_done.then(None, js=screens.scroll_js("fd-result", True))
         filter_inputs = [threshold, classes, style, model, session, entry]
         wire(
             "filter_threshold",

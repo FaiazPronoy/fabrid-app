@@ -230,7 +230,7 @@ def test_model_text_and_about(workspace):
     assert titles == [
         "What the app does",
         "The four defect types",
-        "The models and their validation figures",
+        "The models and their figures",
         "How verification works",
         "Limits",
         "Team",

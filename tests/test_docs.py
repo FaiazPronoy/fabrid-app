@@ -101,15 +101,12 @@ def test_no_stale_analysis_size():
         assert "1280" not in path.read_text(encoding="utf-8"), path.name
 
 
-def test_yolo_card_uses_common_evaluator_once_available():
-    source = BENCHMARK / "results/evaluation/yolov8m_aug_session_seed0/metrics.json"
-    entry = json.loads((ROOT / "model_card.json").read_text(encoding="utf-8"))["yolov8m_seg_aug"]
-    if source.is_file():
-        assert entry["source"].endswith("evaluation/yolov8m_aug_session_seed0/metrics.json")
-        assert entry["field"] == "mask_ap50.mean"
-    else:
-        assert entry["field"] == "mask.overall.AP50"
-        assert "has not scored this run yet" in entry["evaluator"]
+def test_cards_use_the_final_evaluation():
+    cards = json.loads((ROOT / "model_card.json").read_text(encoding="utf-8"))
+    for key, arm in (("yolov8m_seg_aug", "yolov8m_aug"), ("fabrimssa_net", "fabrimssa_net")):
+        assert cards[key]["source"] == "fabrid-benchmark/results/final/evaluation/metrics.json"
+        assert cards[key]["field"] == f"arms.{arm}.mask_ap50.mean"
+        assert cards[key]["label"] == "Test"
 
 
 def test_demo_day_checklist_comes_first_in_the_plan():

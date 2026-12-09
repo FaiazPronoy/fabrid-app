@@ -33,7 +33,7 @@ def short(entry: dict | None) -> str:
         return NOT_EVALUATED
     label = entry.get("label", "Validation").lower()
     text = f"{label} {entry.get('metric', 'mask AP50')} {entry['value']:.3f}"
-    return f"{text}, not comparable" if entry.get("note") else text
+    return f"{text}, not comparable" if entry.get("comparable") is False else text
 
 
 def details(entry: dict | None) -> str:

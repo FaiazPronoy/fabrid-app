@@ -20,12 +20,14 @@ reference pack (see Reference verification).
 
 ## The weights files
 
-The first two come from the output of the two Kaggle training notebooks and must carry these names:
+The first two come from the output of the final benchmark training notebooks and must carry these
+names. Their sha256 must equal `weights_sha256` in `results/final/<arm>/metrics.json` of the
+benchmark repository:
 
-| Kaggle notebook output | file name |
-|---|---|
-| `runs/baselines/yolov8m_aug_session_seed0/train/weights/best.pt` (job `yolov8m_aug`) | `yolov8m_seg_aug.pt` |
-| `runs/ablation/hybrid_anchors_mssa_aux_session_seed0/checkpoints/best.pth` (job `hybrid_anchors_mssa_aux`) | `fabrimssa_net.pth` |
+| Kaggle notebook output | file name | sha256 starts with |
+|---|---|---|
+| `runs/final/yolov8m_aug/train/weights/best.pt` (job `final_yolov8m_aug`) | `yolov8m_seg_aug.pt` | `46eba8f9` |
+| `runs/final/fabrimssa_net/checkpoints/best.pth` (job `final_fabrimssa_net`) | `fabrimssa_net.pth` | `5b79c309` |
 
 The third file is `fabrid_proposed_hybrid_best.pth` from the hybrid model bundle, renamed to
 `fabrid_hybrid.pth`. It is optional: the app starts without it and lists the model as unavailable.
@@ -128,6 +130,7 @@ Open http://127.0.0.1:7860. Options, each also readable from the environment:
 |---|---|---|
 | `--weights DIR` | `FABRID_APP_WEIGHTS` | folder holding the weights files by their file names (default `./weights`) |
 | `--data DIR` | `FABRID_APP_DATA` | folder for the history (default `./data`); use it when the code folder is read only |
+| | `FABRID_APP_TZ` | time zone for analysis times in History and the Dashboard (default `Asia/Dhaka`; Kaggle's server clock is UTC) |
 | `--share` | | also create a public Gradio link |
 | `--lan` | | listen on the local network so a phone can open `http://<computer IP>:7860` |
 | `--port N` | | port (default 7860) |
@@ -176,10 +179,27 @@ pandas==2.3.3
 
 ## Open it on a phone
 
-Open the `PUBLIC URL` address. Tap the photo box: the upload button offers the phone camera or
-the gallery, and the webcam button takes a picture inside the page. The camera inside the page
-needs HTTPS, which the public link has. On the local network fallback (plain http) use the upload
-button, which still offers "Take photo" on Android and iOS. Large phone photos are fine: the app
+Open the `PUBLIC URL` address. Press **Take photo**: the camera starts inside the page, the
+Camera list names every camera the browser sees, and **Capture and analyse** takes the picture,
+loads it as the photo and runs the chosen model at once. The chosen camera is remembered in the
+browser. The camera inside the page needs HTTPS, which the public link has, or an address on the
+same computer (`127.0.0.1`). On the local network fallback (plain http) use the upload button,
+which still offers "Take photo" on Android and iOS.
+
+## Phone as a USB camera
+
+A phone on a USB cable can be the camera of the laptop that shows the app:
+
+1. Android 14 or newer: plug the phone into the laptop, pull down the notification "USB for...",
+   and choose **Webcam**. Windows then lists the phone as a camera; no app is needed.
+2. Older Android or iPhone: install a webcam app on both sides (for example DroidCam or Camo)
+   and start it.
+3. In the app press **Take photo**, allow the camera when the browser asks, and choose the phone
+   under **Camera**. The list fills in after the first permission. The choice is remembered.
+4. Frame the fabric and press **Capture and analyse**.
+
+If the list stays at "Default camera", the browser has no permission yet or the phone is not in
+webcam mode; the line under the buttons says which. Large phone photos are fine: the app
 turns them upright from their EXIF orientation and scales them with antialiasing to the model
 input size (long side 640 px) before inference. iPhone HEIC files are not readable; set the
 camera format to Most Compatible or take the photo through the page.
@@ -224,10 +244,12 @@ then start it with `python app.py --lan` and leave it running.
 8. End on the About tab: the defect types, the models with their figures and sources,
    verification and the limits.
 
-**4. What to say about accuracy.** On validation fabric from capture sessions the models never
-saw, both reach a mask AP50 of about 0.18 to 0.19, single seed, with wide 95% intervals that
-overlap, so neither model is shown to be better. The models learned from one dataset of 2407
-photos; on fabric, lighting or cameras unlike it they miss more defects and mark more wrongly.
+**4. What to say about accuracy.** On the 493 test images of FabriD_final, scored once, YOLOv8m-seg
+reaches a mask AP50 of 0.422 (95% interval 0.289 to 0.534) and FabriMSSA-Net 0.336 (0.232 to
+0.433), single seed. FabriMSSA-Net was not shown to beat the Mask R-CNN baseline; it scored lower.
+The leakage audit linked 201 test images to training groups; without them the figures drop to
+0.345 and 0.284. The models learned from 2114 training photos; on fabric, lighting or cameras
+unlike them they miss more defects and mark more wrongly.
 The app is an aid for an inspector, not a final inspection. Say this before the live phone photo,
 not after a miss.
 
@@ -269,26 +291,32 @@ page as reopened, with no new inference run.
 
 ## Features
 
-The page has a header with the project title, an optional subtitle, institution, team and
-supervisor lines from `branding.json` (empty fields are not shown), and one status chip per model:
-Verified, Not verified or Unavailable. Tap or hover a chip for the reason. A short limits line sits
+The page follows IBM's Carbon design language: IBM Plex Sans, square corners, 1px hairlines
+instead of shadows, one blue accent for actions and focus, and a charcoal top bar. The bar holds
+the product name and one status per model: Verified, Not verified or Unavailable, with a coloured
+square; select one for the reason. Below it sit the project title, an optional subtitle and the
+institution, team and supervisor lines from `branding.json` (empty fields are not shown). A short limits line sits
 under every tab. The page opens in a light theme, whatever the visitor's system setting, because
 projectors wash out dark pages. The "Light / dark" button next to the header switches to a dark
 theme and the browser remembers the choice; both themes are checked for contrast. Charts and the PDF
 report stay light. Every collapsible section shows a chevron that points right when closed and
-down when open, and the whole header row can be tapped. The four class colours (needle mark wine, hole blue, missing yarn sand, stain green) are used for
+down when open, and the whole header row can be tapped. Motion is limited to state: the verdict and tiles rise in over 240 ms,
+counts run up, a flash confirms a capture and a scan line marks a running model. With the
+system setting for reduced motion these become instant or static. The four class colours (needle mark wine, hole blue, missing yarn sand, stain green) are used for
 the tiles, table chips, marks and charts. They were chosen so that every pair stays at least 20
 CIELAB units apart under simulated protanopia, deuteranopia and tritanopia, and every label and
 text colour reaches a contrast ratio of at least 4.5 to 1; `defects/palette.py` holds the check.
 
-* Inspect tab, the default. Left: step 1 Photo (upload, camera, and the example strip "Validation
-  images from the dataset, from capture sessions not used in training", built from
-  `reference/*/images/`; clicking one only loads it, nothing is precomputed), step 2 Model (one
-  line per model with its status and validation figure, and "More about this model" with the full
-  card and limits), step 3 a large Analyse button that is disabled while a model runs, and a
-  collapsed "Display and advanced settings" with the confidence threshold, classes to show, mark
-  style and the contrast option. Right: a friendly empty state until the first analysis, then a
-  green or amber verdict banner with model, inference time and analysis size, four class tiles,
+* Inspect tab, the default. Left: step 1 Photo (Take photo with the camera list, upload or paste,
+  and the example strip built from `reference/*/images/`; clicking one only loads it, nothing is
+  precomputed), step 2 Model (one line per model with its status and test figure, and "More
+  about this model" with the full card and limits), step 3 a large Analyse button that shows a
+  spinner and is disabled while a model runs, and a collapsed "Display and advanced settings"
+  with the confidence threshold, mark style and the contrast option. While a model runs, a scan
+  line moves over the photo. Right: an empty state that explains the three steps until the first
+  analysis, then a green or amber verdict with model, inference time and analysis size, four class
+  tiles whose counts run up from zero (select a tile to show or hide that class; the count stays
+  visible and the tile is struck through),
   a before and after slider (full screen and download buttons), and the expanders Defect details,
   Defect close-ups, Model input and Downloads. A failed analysis replaces the verdict with an error
   card and hides the old result.
@@ -305,8 +333,12 @@ text colour reaches a contrast ratio of at least 4.5 to 1; `defects/palette.py` 
 * History tab: cards with thumbnail, time, model, verdict and counts; pick one and Open loads it
   into Inspect; Clear this session asks for confirmation first.
 * Dashboard tab: tiles for analyses, defects shown and most frequent class above the charts of
-  defects per class, defects per image and confidence.
-* About tab: what the app does, the four defect types with their colours, the models with their
+  defects per class, defects per analysed photo and confidence. The photo chart numbers the
+  analyses of this session in order and shows the time each one ran, in the zone named under the
+  axis (Dhaka time unless `FABRID_APP_TZ` says otherwise).
+* About tab: what the app does, the four defect types with their colours and one labelled example
+  photo each (from the valid part of FabriD_final, in `defects/classes/`; the outline is the human
+  annotation, not a model output), the models with their
   figures and sources from `model_card.json`, how verification works, the limits, and the team.
 * Analysis size: the photo is scaled with antialiasing (Lanczos) so its long side is at most the
   model's input size from the registry (640 px for every model); smaller photos are not enlarged.
@@ -329,8 +361,13 @@ hours; a failure of that cleanup is printed in the log and does not stop the app
 
 ## Reference verification
 
-The `reference/` folder holds, per model, a small pack made by the benchmark's own model code on
-CPU in float32, from validation images whose long side is 640 px:
+The `reference/` folder holds, per model, a small pack made on CPU in float32 from six images of
+the valid part of FabriD_final, one per defect class and two clean ones, each from a different
+capture group, scaled with Lanczos to a long side of 640 px and saved as JPEG. The packs of the
+two benchmark models are made by the benchmark's own model code, job `final_reference`
+(`fabrid.finalref`), which refuses weights whose sha256 differs from the final run's
+`metrics.json` and writes `results/final/reference/` in the benchmark repository; copy its
+`images/` folder into each pack folder here and its `<model_key>/detections.json` next to it:
 
 ```
 reference/<model_key>/detections.json
@@ -374,14 +411,16 @@ other models, which proves it gives the same result as the author's code.
 The only accuracy figures in the interface come from `model_card.json`, read at start. Each value
 was copied from a committed file in the benchmark repository, named in the entry:
 
-| model | validation mask AP50 | source |
-|---|---|---|
-| YOLOv8m-seg (augmented) | 0.187, 95% interval 0.125 to 0.279 | `results/evaluation/yolov8m_aug_session_seed0/metrics.json`, `mask_ap50.mean` (benchmark evaluator) |
-| FabriMSSA-Net | 0.182, 95% interval 0.127 to 0.254 | `results/evaluation/hybrid_anchors_mssa_aux_session_seed0/metrics.json`, `mask_ap50.mean` (benchmark evaluator) |
+| model | test mask AP50 | without the 201 linked test images | source |
+|---|---|---|---|
+| YOLOv8m-seg (augmented) | 0.422, 95% interval 0.289 to 0.534 | 0.345, 0.233 to 0.536 | `results/final/evaluation/metrics.json`, `arms.yolov8m_aug.mask_ap50.mean` |
+| FabriMSSA-Net | 0.336, 95% interval 0.232 to 0.433 | 0.284, 0.184 to 0.453 | `results/final/evaluation/metrics.json`, `arms.fabrimssa_net.mask_ap50.mean` |
 
-Both are measured on validation images from capture sessions not seen in training, single seed,
-by the same benchmark evaluator with a 95% session bootstrap interval. The two intervals overlap
-almost entirely, so these figures do not show that one model is better than the other.
+Both are measured once by `final_evaluate` on the 493 test images in 63 capture groups of
+FabriD_final, single seed, with a 95% cluster bootstrap over the test groups. The second column
+is the sensitivity analysis of the leakage audit (`sensitivity.arms.<arm>`), shown in the
+interface next to the figure. The intervals overlap, so these figures do not show that one model
+is better than the other.
 A model without an entry shows "not evaluated yet".
 
 FabriD Hybrid shows its author's own figure, labelled as such: test mask mAP50 0.290 on 358 test
@@ -398,14 +437,14 @@ Default confidence thresholds:
 
 | model | default | source |
 |---|---|---|
-| YOLOv8m-seg (augmented) | 0.20 | mean of the per class `f1_threshold` values in `results/evaluation/yolov8m_aug_session_seed0/per_class.csv`, rounded to the nearest 0.05 |
-| FabriMSSA-Net | 0.65 | mean of the per class `f1_threshold` values in `results/evaluation/hybrid_anchors_mssa_aux_session_seed0/per_class.csv`, rounded to the nearest 0.05 |
+| YOLOv8m-seg (augmented) | 0.20 | `models.yolov8m_seg_aug.threshold.default` in `results/final/reference/summary.json`: mean of the per class F1 optimal thresholds on the 474 valid images, rounded to the nearest 0.05 |
+| FabriMSSA-Net | 0.80 | `models.fabrimssa_net.threshold.default` in the same file, same rule |
 | FabriD Hybrid (CLAHE + Gabor) | 0.25 | `confidence_threshold_default` in `hybrid_model/deployment_config.json` |
 
 ## Limits
 
-The models were trained on one dataset of 2407 fabric photos, so accuracy drops on fabric,
-lighting or cameras that differ from it. Defects can be missed and marks can be wrong. Treat the
+YOLOv8m-seg and FabriMSSA-Net were trained on the 2114 training photos of FabriD_final and FabriD
+Hybrid on an older export, so accuracy drops on fabric, lighting or cameras that differ from them. Defects can be missed and marks can be wrong. Treat the
 results as an aid for a human inspector, not as a final inspection.
 
 The training images were exported by Roboflow with auto contrast stretching. By default the app
@@ -439,6 +478,9 @@ The interface reads the registry, so it needs no change.
 | `kaggle/demo.ipynb` | Kaggle notebook: clones this repository and runs the launcher |
 | `kaggle/launch.py` | installs the requirements, finds the weights, runs the check, starts the app |
 | `defects/registry.py` | the model registry |
+| `defects/camera.py` | the in-page camera: markup, camera list, capture and decoding |
+| `defects/motion.py` | count-up, running-model state and the class tiles as filters |
+| `defects/icons.py` | the few drawn icons and the empty-state figure |
 | `defects/models.py` | loading each registry entry, availability and reason |
 | `defects/settings.py` | weights and data folders from options or the environment |
 | `defects/yolo.py`, `defects/rcnn.py` | predictors for Ultralytics and torchvision models |
