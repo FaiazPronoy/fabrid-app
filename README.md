@@ -382,11 +382,16 @@ was copied from a committed file in the benchmark repository, named in the entry
 Both are measured on validation images from capture sessions not seen in training, single seed,
 by the same benchmark evaluator with a 95% session bootstrap interval. The two intervals overlap
 almost entirely, so these figures do not show that one model is better than the other.
-A model without an entry shows "not evaluated yet". FabriD Hybrid has no entry: it was trained
-and scored by its author on an older Roboflow export (version 3 of
-`febric-defect-detection-and-segm`, 358 test images), not on the benchmark split, so its own
-figures are not comparable with the two above and are not shown. Its default threshold, 0.25, is
-the one in its training bundle, and the readiness check lists it without a card entry. When the benchmark
+A model without an entry shows "not evaluated yet".
+
+FabriD Hybrid shows its author's own figure, labelled as such: test mask mAP50 0.290 on 358 test
+images of a random split of an older Roboflow export (version 3 of
+`febric-defect-detection-and-segm`), from `hybrid_model/proposed_test_metrics.json`, field
+`mask_map50`, no interval reported. That split lets images of the same fabric and session fall in
+both training and test, so the figure is likely optimistic, and it is not comparable with the two
+figures above. The interface says so wherever it shows the figure. Its default threshold, 0.25,
+is `confidence_threshold_default` in `hybrid_model/deployment_config.json`. When the bundle
+folder sits next to this folder, a test checks both values against those files. When the benchmark
 repository sits next to this folder, a test checks the values against the source files.
 
 Default confidence thresholds:
@@ -395,6 +400,7 @@ Default confidence thresholds:
 |---|---|---|
 | YOLOv8m-seg (augmented) | 0.20 | mean of the per class `f1_threshold` values in `results/evaluation/yolov8m_aug_session_seed0/per_class.csv`, rounded to the nearest 0.05 |
 | FabriMSSA-Net | 0.65 | mean of the per class `f1_threshold` values in `results/evaluation/hybrid_anchors_mssa_aux_session_seed0/per_class.csv`, rounded to the nearest 0.05 |
+| FabriD Hybrid (CLAHE + Gabor) | 0.25 | `confidence_threshold_default` in `hybrid_model/deployment_config.json` |
 
 ## Limits
 

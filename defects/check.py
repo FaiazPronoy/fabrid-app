@@ -95,13 +95,12 @@ def models_section(report: Report, slots: dict, verdicts: dict) -> None:
 def card_section(report: Report, specs, cards: dict) -> None:
     report.add("Model card")
     for spec in specs:
-        if not spec.evaluated:
-            report.add(
-                f"  {spec.name}: not evaluated on the benchmark split, default threshold "
-                f"{spec.default_threshold:.2f} from its training bundle."
-            )
-            continue
         entry = cards.get(spec.key)
+        if not spec.evaluated:
+            figure = card.headline(entry) if entry else "Not evaluated on the benchmark split."
+            chosen = card.threshold(entry) or spec.default_threshold
+            report.add(f"  {spec.name}: {figure} Default threshold {chosen:.2f}.")
+            continue
         if not entry or entry.get("value") is None:
             report.fail(f"{spec.name}: no evaluated entry in model_card.json")
             continue

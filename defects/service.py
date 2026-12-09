@@ -367,12 +367,7 @@ class Workspace:
         out = []
         for key, slot in self.slots.items():
             state = summary.chip(slot)["label"]
-            entry = self.cards.get(key) or {}
-            figure = (
-                f"validation mask AP50 {entry['value']:.3f}"
-                if entry.get("value") is not None
-                else "not evaluated yet"
-            )
+            figure = card.short(self.cards.get(key))
             out.append((f"{slot.spec.name}  |  {state}  |  {figure}", key))
         return out
 

@@ -36,5 +36,23 @@
       "source": "fabrid-benchmark/results/evaluation/hybrid_anchors_mssa_aux_session_seed0/per_class.csv",
       "column": "f1_threshold"
     }
+  },
+  "fabrid_hybrid": {
+    "label": "Author's test",
+    "metric": "mask mAP50",
+    "value": 0.2898872196674347,
+    "interval": null,
+    "split": "358 test images of a random split of the older Roboflow export (version 3), not the benchmark split",
+    "note": "on 358 test images of a random split of an older Roboflow export, reported by the model's author; that split lets images of the same fabric and session fall in training and test, so the figure is likely optimistic and not comparable with the other models",
+    "seed": 42,
+    "evaluator": "the model author's own evaluation script, no interval reported",
+    "source": "hybrid_model/proposed_test_metrics.json",
+    "field": "mask_map50",
+    "default_threshold": {
+      "value": 0.25,
+      "rule": "confidence_threshold_default of the model bundle",
+      "source": "hybrid_model/deployment_config.json",
+      "column": "confidence_threshold_default"
+    }
   }
 }

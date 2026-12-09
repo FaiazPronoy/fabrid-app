@@ -16,14 +16,24 @@ def read(path: Path) -> dict:
 def headline(entry: dict | None) -> str:
     if not entry or entry.get("value") is None:
         return f"Validation mask AP50: {NOT_EVALUATED}."
-    text = f"Validation {entry['metric']}: {entry['value']:.3f}"
+    text = f"{entry.get('label', 'Validation')} {entry['metric']}: {entry['value']:.3f}"
     if entry.get("interval"):
         low, high = entry["interval"]
         text += f" (95% interval {low:.3f} to {high:.3f})"
+    if entry.get("note"):
+        return f"{text}, {entry['note']}."
     return (
         f"{text}, measured on fabric from capture sessions not seen in training, "
         f"single seed ({entry['seed']})."
     )
+
+
+def short(entry: dict | None) -> str:
+    if not entry or entry.get("value") is None:
+        return NOT_EVALUATED
+    label = entry.get("label", "Validation").lower()
+    text = f"{label} {entry.get('metric', 'mask AP50')} {entry['value']:.3f}"
+    return f"{text}, not comparable" if entry.get("note") else text
 
 
 def details(entry: dict | None) -> str:
