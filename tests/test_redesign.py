@@ -256,12 +256,13 @@ def test_chips_and_header(workspace):
     assert "A &lt;b&gt;" in html and "Unavailable" in html
 
 
-def test_picker_labels_use_model_card(tmp_path):
+def test_picker_shows_only_model_names(tmp_path):
     slots = {spec.key: Slot(spec, predictor=FakePredictor()) for spec in MODELS}
     space = Workspace(slots, History(tmp_path), {YOLO: {"value": 0.187115}})
     labels = {key: label for label, key in space.picker()}
-    assert labels[YOLO].endswith("validation mask AP50 0.187")
-    assert labels[HYBRID].endswith("not evaluated yet")
+    assert labels == {spec.key: spec.name for spec in MODELS}
+    slots[YOLO] = Slot(MODELS[0], reason="weights file not found")
+    assert {k: v for v, k in space.picker()}[YOLO].endswith("(unavailable)")
 
 
 def test_branding_with_missing_fields(tmp_path):

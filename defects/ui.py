@@ -270,7 +270,11 @@ def build(
                             examples_per_page=12,
                             cache_examples=False,
                         )
-                    gr.HTML(summary.step_html(2, "Model", "Status and test figure of each model."))
+                    gr.HTML(
+                        summary.step_html(
+                            2, "Model", "Figures and limits are under More about this model."
+                        )
+                    )
                     model = gr.Radio(
                         choices=workspace.picker(),
                         value=default_key,

@@ -368,9 +368,8 @@ class Workspace:
     def picker(self) -> list[tuple[str, str]]:
         out = []
         for key, slot in self.slots.items():
-            state = summary.chip(slot)["label"]
-            figure = card.short(self.cards.get(key))
-            out.append((f"{slot.spec.name}  |  {state}  |  {figure}", key))
+            name = slot.spec.name if slot.ready else f"{slot.spec.name} (unavailable)"
+            out.append((name, key))
         return out
 
     def cards_for(self, session: str) -> list[dict]:
