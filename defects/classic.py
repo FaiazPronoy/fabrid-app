@@ -36,7 +36,7 @@ def about(workspace: Workspace) -> str:
     lines.append("")
     lines.append(
         "The photo is turned upright using its EXIF orientation and scaled with antialiasing "
-        "(Lanczos) so its long side is at most the model's input size (640 px for both models). "
+        "(Lanczos) so its long side is at most the model's input size (640 px for every model). "
         "Smaller photos are not enlarged. Boxes, mask areas, the table and the annotated image "
         "all use this analysis size. The image exactly as the model receives it is shown under "
         "Model input. Everything runs on the CPU and the inference time covers the model call "

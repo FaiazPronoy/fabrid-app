@@ -56,3 +56,35 @@ def load_strict(model, path: Path, reader=torch_reader):
     except RuntimeError as error:
         raise CheckpointError(f"{path.name} does not fit the model: {error}") from error
     return model
+
+
+BUNDLE = "model_state_dict"
+SUFFIX = " defect"
+
+
+def class_names(names) -> list[str]:
+    return [str(name).strip().lower().removesuffix(SUFFIX) for name in names]
+
+
+def unpack(state: Mapping, name: str, classes, preprocess: str, imgsz: int) -> Mapping:
+    if BUNDLE not in state:
+        raise CheckpointError(f"{name} holds no {BUNDLE}; expected the hybrid model bundle")
+    found = class_names(state.get("class_names") or [])
+    if found != list(classes):
+        raise CheckpointError(f"{name} names classes {found}, expected {list(classes)}")
+    if state.get("preprocess") != preprocess:
+        raise CheckpointError(
+            f"{name} was trained with preprocessing {state.get('preprocess')!r}, "
+            f"expected {preprocess!r}"
+        )
+    config = state.get("model_config") or {}
+    expected = {
+        "num_classes": len(classes) + 1,
+        "include_p2": True,
+        "use_mssa": True,
+        "img_size": imgsz,
+    }
+    differ = {key: config.get(key) for key, value in expected.items() if config.get(key) != value}
+    if differ:
+        raise CheckpointError(f"{name} has model settings {differ}, expected {expected}")
+    return state[BUNDLE]

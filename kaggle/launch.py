@@ -128,7 +128,7 @@ def main() -> None:
     print("installed versions:", flush=True)
     for line in versions(wanted, {name: installed(name) for name in wanted}):
         print(line, flush=True)
-    names = [Path(spec.weights).name for spec in MODELS]
+    names = [Path(spec.weights).name for spec in MODELS if spec.evaluated]
     folder = find_weights(INPUT, names)
     if folder is None:
         print(banner(f"WARNING: no folder under {INPUT} holds {', '.join(names)}"), flush=True)

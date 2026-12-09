@@ -72,7 +72,7 @@ def build(
         return gr.update(interactive=True, value="Analyse")
 
     def unlock_compare():
-        return gr.update(interactive=True, value="Run both models")
+        return gr.update(interactive=True, value="Run all models")
 
     def on_analyse(image, key, threshold, classes, style, stretch, session, entry):
         session = workspace.session(session)
@@ -345,7 +345,7 @@ def build(
                         summary.step_html(2, "Run", "Each model uses its own default threshold.")
                     )
                     compare_button = gr.Button(
-                        "Run both models", variant="primary", elem_classes=["fd-analyse"]
+                        "Run all models", variant="primary", elem_classes=["fd-analyse"]
                     )
                     gr.Markdown(summary.COMPARE_NOTE)
                 with gr.Column(

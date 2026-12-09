@@ -18,7 +18,7 @@ def field(data, dotted):
 
 def test_card_has_entry_per_model_with_source():
     cards = card.read(ROOT / "model_card.json")
-    for spec in MODELS:
+    for spec in (spec for spec in MODELS if spec.evaluated):
         entry = cards[spec.key]
         assert entry["metric"] == "mask AP50"
         assert entry["source"].startswith("fabrid-benchmark/results/")
@@ -32,6 +32,13 @@ def test_headline_wording():
     assert "0.127 to 0.254" in text
     assert "not seen in training" in text
     assert "single seed" in text
+
+
+def test_unevaluated_model_has_no_card_entry():
+    cards = card.read(ROOT / "model_card.json")
+    for spec in (spec for spec in MODELS if not spec.evaluated):
+        assert spec.key not in cards
+        assert "not evaluated yet" in card.headline(cards.get(spec.key))
 
 
 def test_missing_entry_says_not_evaluated():

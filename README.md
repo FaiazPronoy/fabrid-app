@@ -12,19 +12,23 @@ Models, chosen in a dropdown:
 |---|---|---|
 | YOLOv8m-seg (augmented) | Ultralytics | `yolov8m_seg_aug.pt` |
 | FabriMSSA-Net | hybrid Mask R-CNN (torchvision) | `fabrimssa_net.pth` |
+| FabriD Hybrid (CLAHE + Gabor) | hybrid Mask R-CNN with CLAHE and Gabor preprocessing (torchvision) | `fabrid_hybrid.pth` |
 
 If a weights file is missing or does not load, that model is listed as unavailable with the
 reason and the app still starts. At start each loaded model is also checked against its
 reference pack (see Reference verification).
 
-## The two weights files
+## The weights files
 
-They come from the output of the two Kaggle training notebooks and must carry these names:
+The first two come from the output of the two Kaggle training notebooks and must carry these names:
 
 | Kaggle notebook output | file name |
 |---|---|
 | `runs/baselines/yolov8m_aug_session_seed0/train/weights/best.pt` (job `yolov8m_aug`) | `yolov8m_seg_aug.pt` |
 | `runs/ablation/hybrid_anchors_mssa_aux_session_seed0/checkpoints/best.pth` (job `hybrid_anchors_mssa_aux`) | `fabrimssa_net.pth` |
+
+The third file is `fabrid_proposed_hybrid_best.pth` from the hybrid model bundle, renamed to
+`fabrid_hybrid.pth`. It is optional: the app starts without it and lists the model as unavailable.
 
 Use `best.pth`, not `last.pth`: `last.pth` holds the training state and the app refuses it. The
 weights never go to GitHub: `.gitignore` excludes `weights/*.pt` and `weights/*.pth`.
@@ -36,18 +40,29 @@ stops loading with a message; there is no fallback to COCO or random weights. As
 the frozen batch norm layers use eps 0, which the COCO weights set during training and which is
 not stored in the checkpoint.
 
+The FabriD Hybrid loader reads the bundle (`model_state_dict`, `class_names`, `preprocess`,
+`model_config`), refuses it unless the four class names, the preprocessing `clahe_gabor`, the P2
+level, MSSA and input size 640 match, and then loads the weights strictly into an inference copy
+of the bundle's network (`defects/hybrid.py`: ResNet-50 with P2 to P5 FPN, MSSA on every level,
+Mask R-CNN, score floor 0.001). Before the model step every photo goes through the bundle's CLAHE
+(clip 2.0, 8 x 8 tiles, L channel of LAB) and Gabor enhancement (angles 0, 45, 90 and 135 degrees,
+frequency 0.18, sigma 3, gamma 0.5, mixed in at 0.15), reimplemented in `defects/enhance.py` and
+checked to give bit identical output to the bundle's `fabrid_preprocessing.py`. The Model input
+view shows the enhanced image. The other two models get the photo without this step.
+
 ## Run on Kaggle
 
 One time setup:
 
-1. **Weights dataset.** On Kaggle open Datasets, New Dataset, upload the two weights files with
+1. **Weights dataset.** On Kaggle open Datasets, New Dataset, upload the weights files with
    the file names above, keep it private and create it.
 2. **GitHub token.** On GitHub create a fine grained personal access token with read access to
    the contents of `FaiazPronoy/fabrid-app` only.
 3. **Notebook.** On Kaggle create a new notebook and import `kaggle/demo.ipynb` from this
    repository (File, Import Notebook).
 4. **Input.** In the notebook's side panel choose Add Input and attach the weights dataset. The
-   launcher searches all of `/kaggle/input` for the folder that holds both files, so the dataset
+   launcher searches all of `/kaggle/input` for the folder that holds the two evaluated models'
+   files, and the optional third file is used when it sits in the same folder, so the dataset
    name does not matter.
 5. **Secret.** Open Add-ons, Secrets, add `GITHUB_TOKEN` with the token as its value, and tick it
    for this notebook. The notebook never prints the token and passes it to git only as an http
@@ -96,8 +111,8 @@ each handler that failed. When it fails the launcher adds `--classic` to the app
 
 ## Run locally
 
-Python 3.11 or newer (developed for 3.13). About 3 GB of free RAM is needed with both models
-loaded. Put the two weights files in `weights/`, or anywhere and pass the folder.
+Python 3.11 or newer (developed for 3.13). About 4 GB of free RAM is needed with all three models
+loaded. Put the weights files in `weights/`, or anywhere and pass the folder.
 
 ```bash
 pip install -r requirements.txt
@@ -111,7 +126,7 @@ Open http://127.0.0.1:7860. Options, each also readable from the environment:
 
 | option | environment variable | meaning |
 |---|---|---|
-| `--weights DIR` | `FABRID_APP_WEIGHTS` | folder holding the two weights files by their file names (default `./weights`) |
+| `--weights DIR` | `FABRID_APP_WEIGHTS` | folder holding the weights files by their file names (default `./weights`) |
 | `--data DIR` | `FABRID_APP_DATA` | folder for the history (default `./data`); use it when the code folder is read only |
 | `--share` | | also create a public Gradio link |
 | `--lan` | | listen on the local network so a phone can open `http://<computer IP>:7860` |
@@ -202,7 +217,7 @@ then start it with `python app.py --lan` and leave it running.
    mark style. The result changes at once; the model is not run again.
 4. Choose FabriMSSA-Net (the slider jumps to its validated default) and analyse the same image.
    Open Model input to show exactly what the model receives.
-5. Compare tab: run both models on one photo and read the agreement line, which says it is not an
+5. Compare tab: run all models on one photo and read the agreement line, which says it is not an
    accuracy measurement.
 6. Take a live photo of a fabric sample with the phone and analyse it in Inspect.
 7. Downloads: create the PDF report. Then History (open an earlier card) and Dashboard.
@@ -294,7 +309,7 @@ text colour reaches a contrast ratio of at least 4.5 to 1; `defects/palette.py` 
 * About tab: what the app does, the four defect types with their colours, the models with their
   figures and sources from `model_card.json`, how verification works, the limits, and the team.
 * Analysis size: the photo is scaled with antialiasing (Lanczos) so its long side is at most the
-  model's input size from the registry (640 px for both models); smaller photos are not enlarged.
+  model's input size from the registry (640 px for every model); smaller photos are not enlarged.
 * Contrast option, off by default: rescales brightness between the 2nd and 98th percentile of the
   photo before inference, as an approximation of the "auto contrast via contrast stretching" step
   of the Roboflow export the models were trained on. Its settings in that export are unknown and
@@ -339,6 +354,17 @@ check fails or a model cannot be loaded (`--weights` works here too):
 python -m defects.verify
 ```
 
+The FabriD Hybrid pack is made from the bundle's own code rather than the benchmark's: on a
+computer with the app's requirements installed, with `weights/fabrid_hybrid.pth` in place, run
+
+```bash
+python -m defects.pack --source <folder with fabrid_inference.py, fabrid_model.py and fabrid_preprocessing.py>
+```
+
+It runs the bundle's `fabrid_inference.py` on CPU on the same example images at the app's
+analysis size and writes `reference/fabrid_hybrid/`. The app is then checked against it like the
+other models, which proves it gives the same result as the author's code.
+
 ## Accuracy figures
 
 The only accuracy figures in the interface come from `model_card.json`, read at start. Each value
@@ -352,7 +378,11 @@ was copied from a committed file in the benchmark repository, named in the entry
 Both are measured on validation images from capture sessions not seen in training, single seed,
 by the same benchmark evaluator with a 95% session bootstrap interval. The two intervals overlap
 almost entirely, so these figures do not show that one model is better than the other.
-A model without an entry shows "not evaluated yet". When the benchmark
+A model without an entry shows "not evaluated yet". FabriD Hybrid has no entry: it was trained
+and scored by its author on an older Roboflow export (version 3 of
+`febric-defect-detection-and-segm`, 358 test images), not on the benchmark split, so its own
+figures are not comparable with the two above and are not shown. Its default threshold, 0.25, is
+the one in its training bundle, and the readiness check lists it without a card entry. When the benchmark
 repository sits next to this folder, a test checks the values against the source files.
 
 Default confidence thresholds:
@@ -384,6 +414,10 @@ Supported kinds:
 * `maskrcnn`: a torchvision Mask R-CNN ResNet-50 FPN `state_dict` with five outputs (background
   plus four classes), as trained by `fabrid.maskrcnn`; `class_offset` 1.
 * `fabrimssa`: the hybrid network, with its components in `settings`; `class_offset` 1.
+* `hybrid`: the FabriD Hybrid bundle with CLAHE and Gabor settings in `settings`; `class_offset` 1.
+
+Set `evaluated=False` on a model without a benchmark result: the readiness check then does not
+ask for a model card entry and the Kaggle launcher does not require its weights file.
 
 The interface reads the registry, so it needs no change.
 
@@ -399,7 +433,10 @@ The interface reads the registry, so it needs no change.
 | `defects/settings.py` | weights and data folders from options or the environment |
 | `defects/yolo.py`, `defects/rcnn.py` | predictors for Ultralytics and torchvision models |
 | `defects/fabrimssa.py` | inference copy of the hybrid network from the benchmark |
-| `defects/checkpoint.py` | strict checkpoint loading |
+| `defects/hybrid.py` | inference copy of the FabriD Hybrid network from its bundle |
+| `defects/enhance.py` | CLAHE and Gabor enhancement for FabriD Hybrid |
+| `defects/pack.py` | makes a reference pack from a model bundle's own code |
+| `defects/checkpoint.py` | strict checkpoint loading and bundle checks |
 | `defects/service.py` | analysis, filtering, history and exports, independent of the interface |
 | `defects/verify.py` | checking each model against its reference pack |
 | `defects/check.py` | readiness report for the demo, `python -m defects.check` |

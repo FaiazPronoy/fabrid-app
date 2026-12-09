@@ -2,9 +2,12 @@ from pathlib import Path
 
 import numpy as np
 
-from defects.checkpoint import load_strict
+from defects.checkpoint import load_strict, read_state, unpack
+from defects.labels import CLASSES
 from defects.prediction import Instance, ModelInput, instances
 from defects.registry import ModelSpec
+
+PREPROCESS = "clahe_gabor"
 
 
 class TorchvisionPredictor:
@@ -53,6 +56,26 @@ def finish(model, path: Path, spec: ModelSpec) -> TorchvisionPredictor:
     overwrite_eps(model, 0.0)
     load_strict(model, path)
     return TorchvisionPredictor(model, spec)
+
+
+class HybridPredictor(TorchvisionPredictor):
+    def tensor(self, pixels: np.ndarray):
+        from defects.enhance import clahe_gabor
+
+        return super().tensor(clahe_gabor(pixels, self.spec.settings["preprocess"]))
+
+    def model_input(self, pixels: np.ndarray) -> ModelInput:
+        shown = super().model_input(pixels)
+        note = f"CLAHE and Gabor enhancement applied before the model step. {shown.note}"
+        return ModelInput(shown.pixels, note)
+
+
+def load_hybrid(spec: ModelSpec, path: Path) -> HybridPredictor:
+    from defects.hybrid import build
+
+    state = unpack(read_state(path), path.name, CLASSES, PREPROCESS, spec.settings["imgsz"])
+    model = load_strict(build(spec.settings), path, reader=lambda _: state)
+    return HybridPredictor(model, spec)
 
 
 def load_fabrimssa(spec: ModelSpec, path: Path) -> TorchvisionPredictor:

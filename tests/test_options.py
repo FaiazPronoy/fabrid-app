@@ -6,7 +6,7 @@ from defects.models import load_all, shown_path, weights_path
 from defects.registry import MODELS
 from fakes import FakePredictor
 
-YOLO, HYBRID = MODELS
+YOLO, HYBRID = MODELS[:2]
 
 
 def test_defaults_without_arguments_or_environment():

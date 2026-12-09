@@ -26,10 +26,17 @@ def maskrcnn_builder(spec, path):
     return rcnn.load_maskrcnn(spec, path)
 
 
+def hybrid_builder(spec, path):
+    from defects import rcnn
+
+    return rcnn.load_hybrid(spec, path)
+
+
 BUILDERS = {
     "ultralytics": ultralytics_builder,
     "fabrimssa": fabrimssa_builder,
     "maskrcnn": maskrcnn_builder,
+    "hybrid": hybrid_builder,
 }
 
 

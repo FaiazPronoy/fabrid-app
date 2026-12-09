@@ -10,6 +10,7 @@ class ModelSpec:
     class_offset: int
     default_threshold: float
     settings: dict = field(default_factory=dict)
+    evaluated: bool = True
 
 
 MODELS = (
@@ -35,6 +36,28 @@ MODELS = (
             "components": {"anchors": True, "mssa": True, "aux": True, "preprocess": False},
             "aux": {"focal": 1.0, "dice": 1.0, "boundary": 0.5, "gamma": 2.0},
         },
+    ),
+    ModelSpec(
+        key="fabrid_hybrid",
+        name="FabriD Hybrid (CLAHE + Gabor)",
+        kind="hybrid",
+        weights="weights/fabrid_hybrid.pth",
+        class_offset=1,
+        default_threshold=0.25,
+        settings={
+            "imgsz": 640,
+            "mask_threshold": 0.5,
+            "score_floor": 0.001,
+            "preprocess": {
+                "clahe_clip": 2.0,
+                "clahe_tile": 8,
+                "gabor_frequency": 0.18,
+                "gabor_sigma": 3.0,
+                "gabor_gamma": 0.5,
+                "gabor_strength": 0.15,
+            },
+        },
+        evaluated=False,
     ),
 )
 

@@ -61,7 +61,7 @@ def cards():
 
 def test_ready_report(tmp_path):
     root = build(tmp_path)
-    fakes = [FakePredictor(FOUND), FakePredictor(FOUND)]
+    fakes = [FakePredictor(FOUND) for _ in MODELS]
     report = check.run(root, slots_for(fakes), cards(), tmp_path / "history")
     assert report.ok, report.text()
     text = report.text()
@@ -77,7 +77,7 @@ def test_ready_report(tmp_path):
 def test_missing_weights_file_is_a_problem(tmp_path):
     root = build(tmp_path)
     (root / MODELS[1].weights).unlink()
-    report = check.run(root, slots_for([FakePredictor(FOUND), FakePredictor(FOUND)]), cards())
+    report = check.run(root, slots_for([FakePredictor(FOUND) for _ in MODELS]), cards())
     assert not report.ok
     assert any("not found" in p for p in report.problems)
     assert "NOT READY" in report.text()
@@ -86,7 +86,8 @@ def test_missing_weights_file_is_a_problem(tmp_path):
 def test_failed_verification_is_a_problem_and_not_timed(tmp_path):
     root = build(tmp_path)
     wrong = FakePredictor([square("stain", 0.9, 4, 4, 20, 16)])
-    report = check.run(root, slots_for([FakePredictor(FOUND), wrong]), cards(), tmp_path)
+    fakes = [FakePredictor(FOUND), wrong, FakePredictor(FOUND)]
+    report = check.run(root, slots_for(fakes), cards(), tmp_path)
     assert any("Failed verification" in p for p in report.problems)
     assert "b.jpg: reference hole" in report.text()
     assert wrong.calls == 2
@@ -94,14 +95,14 @@ def test_failed_verification_is_a_problem_and_not_timed(tmp_path):
 
 def test_missing_pack_is_a_problem(tmp_path):
     root = build(tmp_path, packs=False)
-    report = check.run(root, slots_for([FakePredictor(), FakePredictor()]), cards(), tmp_path)
+    report = check.run(root, slots_for([FakePredictor() for _ in MODELS]), cards(), tmp_path)
     assert any("no reference pack" in p for p in report.problems)
     assert any("no reference image to time" in p for p in report.problems)
 
 
 def test_unloaded_model_is_a_problem(tmp_path):
     root = build(tmp_path)
-    slots = slots_for([FakePredictor(FOUND), FakePredictor(FOUND)])
+    slots = slots_for([FakePredictor(FOUND) for _ in MODELS])
     slots[MODELS[0].key] = Slot(MODELS[0], reason="required package missing: torch")
     report = check.run(root, slots, cards(), tmp_path)
     assert any("not loaded, required package missing: torch" in p for p in report.problems)
@@ -110,7 +111,7 @@ def test_unloaded_model_is_a_problem(tmp_path):
 def test_card_without_threshold_or_entry_is_a_problem(tmp_path):
     root = build(tmp_path)
     partial = {MODELS[0].key: {**CARD, "default_threshold": None}}
-    report = check.run(root, slots_for([FakePredictor(FOUND), FakePredictor(FOUND)]), partial)
+    report = check.run(root, slots_for([FakePredictor(FOUND) for _ in MODELS]), partial)
     assert any("no default threshold" in p for p in report.problems)
     assert any("no evaluated entry" in p for p in report.problems)
 
@@ -118,7 +119,7 @@ def test_card_without_threshold_or_entry_is_a_problem(tmp_path):
 def test_low_disk_space_is_a_problem(tmp_path, monkeypatch):
     root = build(tmp_path)
     monkeypatch.setattr(check, "MIN_FREE_GB", 10**9)
-    report = check.run(root, slots_for([FakePredictor(FOUND), FakePredictor(FOUND)]), cards())
+    report = check.run(root, slots_for([FakePredictor(FOUND) for _ in MODELS]), cards())
     assert any("GB free for the history folder" in p for p in report.problems)
 
 
